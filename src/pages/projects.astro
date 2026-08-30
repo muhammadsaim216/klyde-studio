@@ -1,0 +1,41 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ProjectsComponent from '../components/Projects';
+import { fetchProjects, getProjectSlug } from '../lib/db';
+
+const projects = await fetchProjects();
+
+const projectsLd = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "Selected Work — Klyde Studio Portfolio",
+  "description": "Portfolio of custom applications, digital platform engines, and high-performance bespoke software.",
+  "itemListElement": projects.map((p, idx) => ({
+    "@type": "ListItem",
+    "position": idx + 1,
+    "item": {
+      "@type": "CreativeWork",
+      "name": p.title,
+      "description": p.description,
+      "genre": p.category,
+      "url": `https://klyde.studio/projects/${getProjectSlug(p)}`,
+      "image": p.imageUrl
+    }
+  }))
+};
+---
+
+<Layout 
+  title="Selected Work & Case Studies — Klyde Studio" 
+  description="Review Klyde's portfolio of custom applications, digital platform engines, and high-performance bespoke software. Operated by Saim & Faiz Rasool."
+  jsonLd={projectsLd}
+>
+  <main class="relative bg-[#0A0A0B] overflow-hidden">
+    
+    <div class="absolute inset-0 grid-bg opacity-[0.02] pointer-events-none"></div>
+
+    <!-- Hydrate interactive Projects portfolio component with server pre-rendered Supabase data -->
+    <ProjectsComponent client:visible initialProjects={projects} />
+
+  </main>
+</Layout>

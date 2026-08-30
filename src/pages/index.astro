@@ -1,0 +1,205 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { fetchServices, fetchProjects, fetchPublishedBlogs, getProjectSlug, getBlogSlug } from '../lib/db';
+import InteractiveShader from '../components/InteractiveShader';
+import Tilt3DCard from '../components/Tilt3DCard';
+
+// Retrieve public-facing listings directly from our Supabase backend
+const services = await fetchServices();
+const projects = await fetchProjects();
+const blogs = await fetchPublishedBlogs();
+
+// Take the top items for the landing highlights
+const serviceHighlights = services.slice(0, 3);
+const projectHighlights = projects.slice(0, 3);
+const blogHighlights = blogs.slice(0, 2);
+---
+
+<Layout 
+  title="Klyde Studio — Premium Software House & Digital Product Studio"
+  description="Klyde is a boutique digital product studio operated by Muhammad Saim & Faiz Rasool. Specializing in high-performance web applications, low-latency API engines, and bespoke software systems."
+>
+  <main class="relative bg-[#0A0A0B] overflow-hidden">
+    
+    <!-- Background accents & WebGL Interactive Shader Canvas Island -->
+    <div class="absolute inset-0 z-0 opacity-40 pointer-events-none">
+      <InteractiveShader client:idle />
+    </div>
+
+    <!-- 1. HERO ARCHETYPE FRAME -->
+    <section class="max-w-7xl mx-auto px-6 md:px-12 pt-16 pb-24 md:pt-24 md:pb-36 relative z-10 flex flex-col justify-center min-h-[80vh]">
+      <span class="font-mono text-[10px] tracking-[0.4em] text-[#0055FF] uppercase block mb-6 animate-pulse">
+        BUILDING THE FUTURE OF USER EXPERIENCES
+      </span>
+      
+      <h1 class="font-display text-4xl sm:text-6xl md:text-8xl font-extrabold tracking-tight text-white mb-8 leading-none max-w-5xl">
+        We Build High-Performance <span class="text-gradient-electric">Digital Products.</span>
+      </h1>
+
+      <p class="font-sans text-sm md:text-lg text-[#8F8F98] leading-relaxed mb-12 max-w-2xl">
+        Klyde is an elite boutique engineering house operated by Saim & Faiz Rasool. We specialize in server-side API engines, low-latency microservices, and interactive client applications.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+        <a 
+          href="/contact" 
+          class="px-8 py-4 bg-[#0055FF] text-white text-xs font-mono tracking-widest hover:bg-[#003BCC] transition-colors text-center"
+        >
+          START A PROJECT
+        </a>
+        <a 
+          href="/portal" 
+          class="px-8 py-4 border border-white/10 text-white text-xs font-mono tracking-widest hover:border-[#0055FF] hover:bg-[#0055FF]/5 transition-all text-center"
+        >
+          ACCESS PORTAL
+        </a>
+      </div>
+    </section>
+
+    <!-- 2. PUBLIC SERVICES GRID highlight -->
+    <section class="w-full py-20 border-t border-white/5 bg-[#0E0E0F]/80 backdrop-blur-sm relative z-10">
+      <div class="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
+        
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+          <div>
+            <span class="font-mono text-[10px] tracking-[0.4em] text-[#0055FF] uppercase block mb-3">01 / CAPABILITIES</span>
+            <h2 class="font-display text-2xl md:text-4xl font-extrabold tracking-tight text-white">Public Services</h2>
+          </div>
+          <a href="/services" class="font-mono text-xs text-[#8F8F98] hover:text-white flex items-center gap-1">
+            VIEW ALL SERVICES <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {serviceHighlights.map((service) => (
+            <Tilt3DCard client:visible className="h-full">
+              <div class="p-8 bg-[#0A0A0B] border border-white/5 flex flex-col justify-between group hover:border-[#0055FF]/40 transition-colors duration-300 h-full">
+                <div>
+                  <span class="font-mono text-[10px] text-[#0055FF] block mb-6 uppercase">/{service.id}</span>
+                  <h3 class="font-display text-lg font-bold text-white mb-4">{service.title}</h3>
+                  <p class="text-xs text-[#8F8F98] leading-relaxed mb-6">{service.description}</p>
+                </div>
+                <ul class="space-y-2 mt-auto pt-6 border-t border-white/5">
+                  {service.capabilities?.slice(0, 3).map((cap) => (
+                    <li class="font-mono text-[10px] text-[#8F8F98] flex items-center gap-2">
+                      <span class="w-1 h-1 bg-[#0055FF] rounded-full"></span>
+                      {cap}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Tilt3DCard>
+          ))}
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. PROJECTS highlight -->
+    <section class="w-full py-20 border-t border-white/5 relative z-10">
+      <div class="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
+
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+          <div>
+            <span class="font-mono text-[10px] tracking-[0.4em] text-[#0055FF] uppercase block mb-3">02 / PORTFOLIO</span>
+            <h2 class="font-display text-2xl md:text-4xl font-extrabold tracking-tight text-white">Selected Works</h2>
+          </div>
+          <a href="/projects" class="font-mono text-xs text-[#8F8F98] hover:text-white flex items-center gap-1">
+            VIEW STEALTH ARCHIVES <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </a>
+        </div>
+
+        {projectHighlights.length === 0 ? (
+          <div class="p-12 border border-dashed border-white/10 text-center rounded">
+            <span class="font-mono text-xs text-[#8F8F98]">No projects published in the public space. View active items inside the portal.</span>
+          </div>
+        ) : (
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {projectHighlights.map((project) => (
+              <a href={`/projects/${getProjectSlug(project)}`} class="block h-full group">
+                <Tilt3DCard client:visible className="h-full">
+                  <div class="bg-[#0E0E0F] border border-white/5 overflow-hidden group-hover:border-[#0055FF]/40 transition-all duration-300 h-full flex flex-col justify-between">
+                    <div>
+                      <div class="aspect-video w-full bg-white/5 overflow-hidden relative">
+                        <img 
+                          src={project.imageUrl || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=600"} 
+                          alt={project.title} 
+                          loading="lazy"
+                          decoding="async"
+                          width="600"
+                          height="338"
+                          referrerPolicy="no-referrer"
+                          class="w-full h-full object-cover grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500"
+                        />
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0A0A0B] to-transparent opacity-60"></div>
+                      </div>
+                      <div class="p-6">
+                        <span class="font-mono text-[9px] tracking-wider text-[#0055FF] uppercase block mb-2">{project.category}</span>
+                        <h3 class="font-display text-md font-bold text-white mb-2">{project.title}</h3>
+                        <p class="text-xs text-[#8F8F98] line-clamp-2 leading-relaxed mb-4">{project.description}</p>
+                      </div>
+                    </div>
+                    <div class="p-6 pt-0 flex flex-wrap gap-2 mt-auto">
+                      {project.technologies?.slice(0, 3).map((tech) => (
+                        <span class="font-mono text-[9px] px-2 py-0.5 bg-white/5 border border-white/5 text-[#8F8F98]">
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </Tilt3DCard>
+              </a>
+            ))}
+          </div>
+        )}
+
+      </div>
+    </section>
+
+    <!-- 4. JOURNAL highlight -->
+    <section class="w-full py-20 border-t border-white/5 bg-[#0E0E0F]/80 backdrop-blur-sm relative z-10">
+      <div class="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
+
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+          <div>
+            <span class="font-mono text-[10px] tracking-[0.4em] text-[#0055FF] uppercase block mb-3">03 / PUBLICATIONS</span>
+            <h2 class="font-display text-2xl md:text-4xl font-extrabold tracking-tight text-white">Insight Journal</h2>
+          </div>
+          <a href="/journal" class="font-mono text-xs text-[#8F8F98] hover:text-white flex items-center gap-1">
+            VIEW INTEL FEED <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </a>
+        </div>
+
+        {blogHighlights.length === 0 ? (
+          <div class="p-12 border border-dashed border-white/10 text-center rounded">
+            <span class="font-mono text-xs text-[#8F8F98]">No journal entries currently published. Check back later.</span>
+          </div>
+        ) : (
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {blogHighlights.map((blog) => (
+              <a href={`/journal/${getBlogSlug(blog)}`} class="p-8 bg-[#0A0A0B] border border-white/5 flex flex-col justify-between group hover:border-[#0055FF]/40 transition-all">
+                <div>
+                  <div class="flex items-center gap-3 mb-4 text-[#8F8F98] font-mono text-[9px]">
+                    <span>{new Date(blog.publishedAt).toLocaleDateString()}</span>
+                    <span>•</span>
+                    <span>{blog.readTime}</span>
+                  </div>
+                  <h3 class="font-display text-lg font-bold text-white mb-3 group-hover:text-[#0055FF] transition-colors">{blog.title}</h3>
+                  <p class="text-xs text-[#8F8F98] leading-relaxed line-clamp-3 mb-6">{blog.excerpt}</p>
+                </div>
+                <div class="flex items-center justify-between pt-6 border-t border-white/5 mt-auto">
+                  <span class="font-mono text-[9px] uppercase text-[#8F8F98]">BY {blog.author}</span>
+                  <span class="font-mono text-[9px] text-[#0055FF] group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
+                    READ ARTICLE <span class="material-symbols-outlined text-xs">arrow_forward</span>
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        )}
+
+      </div>
+    </section>
+
+  </main>
+</Layout>

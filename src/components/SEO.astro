@@ -1,0 +1,156 @@
+---
+export interface Breadcrumb {
+  name: string;
+  item: string;
+}
+
+export interface Props {
+  title?: string;
+  description?: string;
+  canonicalUrl?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  publishedTime?: string;
+  author?: string;
+  siteName?: string;
+  breadcrumbs?: Breadcrumb[];
+  jsonLd?: Record<string, any> | Array<Record<string, any>>;
+}
+
+const {
+  title = "Klyde Studio — Premium Digital Product Studio & Software House",
+  description = "Klyde is an elite digital product studio operated by Muhammad Saim and Faiz Rasool. We build high-performance web applications, bespoke software systems, and intuitive user experiences.",
+  canonicalUrl,
+  image = "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=1200",
+  type = "website",
+  noindex = false,
+  publishedTime,
+  author,
+  siteName = "Klyde Studio",
+  breadcrumbs,
+  jsonLd
+} = Astro.props;
+
+const baseUrl = Astro.site ? Astro.site.origin : "https://klyde.studio";
+const canonicalPath = Astro.url.pathname.endsWith('/') && Astro.url.pathname !== '/' ? Astro.url.pathname.slice(0, -1) : Astro.url.pathname;
+const currentUrl = canonicalUrl || `${baseUrl}${canonicalPath}`;
+const robotsContent = noindex ? "noindex, nofollow" : "index, follow";
+
+// Global Organization & WebSite JSON-LD
+const globalSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${baseUrl}/#organization`,
+      "name": "Klyde Studio",
+      "url": baseUrl,
+      "logo": `${baseUrl}/favicon.svg`,
+      "description": "Klyde is an elite digital product studio operated by Muhammad Saim and Faiz Rasool. We build high-performance web applications, bespoke software systems, and intuitive user experiences.",
+      "founders": [
+        { "@type": "Person", "name": "Muhammad Saim" },
+        { "@type": "Person", "name": "Faiz Rasool" }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${baseUrl}/#website`,
+      "name": "Klyde Studio",
+      "url": baseUrl,
+      "publisher": { "@id": `${baseUrl}/#organization` }
+    }
+  ]
+};
+
+// Automatic or custom BreadcrumbList JSON-LD
+let breadcrumbItems: Breadcrumb[] = [];
+
+if (breadcrumbs && breadcrumbs.length > 0) {
+  breadcrumbItems = breadcrumbs;
+} else if (!noindex) {
+  breadcrumbItems.push({ name: "Home", item: `${baseUrl}/` });
+  const pathname = Astro.url.pathname;
+  
+  if (pathname === '/services') {
+    breadcrumbItems.push({ name: "Capabilities & Services", item: `${baseUrl}/services` });
+  } else if (pathname === '/projects') {
+    breadcrumbItems.push({ name: "Selected Work", item: `${baseUrl}/projects` });
+  } else if (pathname.startsWith('/projects/')) {
+    breadcrumbItems.push({ name: "Selected Work", item: `${baseUrl}/projects` });
+    breadcrumbItems.push({ name: title.split(' — ')[0], item: currentUrl });
+  } else if (pathname === '/journal') {
+    breadcrumbItems.push({ name: "Insight Journal", item: `${baseUrl}/journal` });
+  } else if (pathname.startsWith('/journal/')) {
+    breadcrumbItems.push({ name: "Insight Journal", item: `${baseUrl}/journal` });
+    breadcrumbItems.push({ name: title.split(' — ')[0], item: currentUrl });
+  } else if (pathname === '/about') {
+    breadcrumbItems.push({ name: "About & Leadership", item: `${baseUrl}/about` });
+  } else if (pathname === '/contact') {
+    breadcrumbItems.push({ name: "Contact & Consultation", item: `${baseUrl}/contact` });
+  }
+}
+
+const breadcrumbSchema = breadcrumbItems.length > 1 ? {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": breadcrumbItems.map((b, idx) => ({
+    "@type": "ListItem",
+    "position": idx + 1,
+    "name": b.name,
+    "item": b.item
+  }))
+} : null;
+
+// Page specific JSON-LD schemas
+const customSchemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!-- Core Metadata -->
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={currentUrl} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta name="robots" content={robotsContent} />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0A0A0B" />
+
+<!-- Open Graph / Facebook -->
+<meta property="og:site_name" content={siteName} />
+<meta property="og:type" content={type} />
+<meta property="og:url" content={currentUrl} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={image} />
+<meta property="og:locale" content="en_US" />
+
+<!-- Article Specific Open Graph -->
+{type === 'article' && publishedTime && (
+  <meta property="article:published_time" content={publishedTime} />
+)}
+{type === 'article' && author && (
+  <meta property="article:author" content={author} />
+)}
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={currentUrl} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+<meta name="twitter:site" content="@klydestudio" />
+{author && <meta name="twitter:creator" content={author} />}
+
+<!-- Global & Structured Data (JSON-LD) -->
+{!noindex && (
+  <script type="application/ld+json" set:html={JSON.stringify(globalSchema)} />
+)}
+
+{!noindex && breadcrumbSchema && (
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+)}
+
+{!noindex && customSchemas.map((schema) => (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}
+

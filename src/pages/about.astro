@@ -1,0 +1,40 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AboutComponent from '../components/About';
+import WhyKlydeComponent from '../components/WhyKlyde';
+import ProcessComponent from '../components/Process';
+import Interactive3DSpace from '../components/Interactive3DSpace';
+
+const aboutLd = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  "name": "About & Leadership — Klyde Studio",
+  "description": "Meet the engineering, design, and product leadership powering Klyde Studio. Operated by Muhammad Saim and Faiz Rasool.",
+  "url": "https://klyde.studio/about",
+  "mainEntity": { "@id": "https://klyde.studio/#organization" }
+};
+---
+
+<Layout 
+  title="About & Leadership — Klyde Studio" 
+  description="Meet the engineering, design, and product leadership powering Klyde Studio. Operated by Muhammad Saim and Faiz Rasool."
+  jsonLd={aboutLd}
+>
+  <main class="relative bg-[#0A0A0B] overflow-hidden">
+    
+    <!-- Background Interactive 3D Canvas Island -->
+    <Interactive3DSpace client:idle />
+
+    <div class="relative z-10">
+      <!-- Interactive About Leadership Component -->
+      <AboutComponent client:visible />
+
+      <!-- Why Klyde Value Proposition Grid with 3D Tilt Cards -->
+      <WhyKlydeComponent client:visible />
+
+      <!-- Interactive 5-Step Engineering Process Component -->
+      <ProcessComponent client:visible />
+    </div>
+
+  </main>
+</Layout>

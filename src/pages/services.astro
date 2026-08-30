@@ -1,0 +1,39 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ServicesComponent from '../components/Services';
+import { fetchServices } from '../lib/db';
+
+const services = await fetchServices();
+
+const servicesLd = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "Klyde Studio Software Engineering Services",
+  "description": "Capabilities, software architecture services, and custom development offered by Klyde Studio.",
+  "itemListElement": services.map((s, idx) => ({
+    "@type": "ListItem",
+    "position": idx + 1,
+    "item": {
+      "@type": "Service",
+      "name": s.title,
+      "description": s.description,
+      "provider": { "@id": "https://klyde.studio/#organization" }
+    }
+  }))
+};
+---
+
+<Layout 
+  title="Capabilities & Engineering Services — Klyde Studio" 
+  description="Explore the software engineering services, architecture capabilities, and technology stacks offered by Klyde Studio. Specialized in low-latency systems and bespoke web applications."
+  jsonLd={servicesLd}
+>
+  <main class="relative bg-[#0A0A0B] overflow-hidden">
+    
+    <div class="absolute inset-0 grid-bg opacity-[0.02] pointer-events-none"></div>
+
+    <!-- Hydrate interactive Services component with Supabase data rendered in server HTML -->
+    <ServicesComponent client:visible initialServices={services} />
+
+  </main>
+</Layout>

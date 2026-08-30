@@ -1,0 +1,255 @@
+---
+import SEO, { type Breadcrumb } from '../components/SEO.astro';
+import '../index.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalUrl?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  publishedTime?: string;
+  author?: string;
+  breadcrumbs?: Breadcrumb[];
+  jsonLd?: Record<string, any> | Array<Record<string, any>>;
+}
+
+const { 
+  title = "Klyde Studio — Premium Digital Product Studio & Software House",
+  description = "Klyde is an elite digital product studio operated by Muhammad Saim and Faiz Rasool. We build high-performance web applications, bespoke software systems, and intuitive user experiences.",
+  canonicalUrl,
+  image,
+  type,
+  noindex = false,
+  publishedTime,
+  author,
+  breadcrumbs,
+  jsonLd
+} = Astro.props;
+
+// Active route parsing to add active style indications
+const pathname = new URL(Astro.request.url).pathname;
+const isCurrent = (path: string) => {
+  if (path === '/' && pathname === '/') return true;
+  if (path !== '/' && pathname.startsWith(path)) return true;
+  return false;
+};
+---
+
+<!doctype html>
+<html lang="en" class="scroll-smooth bg-[#0A0A0B]">
+  <head>
+    <meta charset="UTF-8" />
+    
+    <!-- Centralized SEO Component -->
+    <SEO
+      title={title}
+      description={description}
+      canonicalUrl={canonicalUrl}
+      image={image}
+      type={type}
+      noindex={noindex}
+      publishedTime={publishedTime}
+      author={author}
+      breadcrumbs={breadcrumbs}
+      jsonLd={jsonLd}
+    />
+    
+    <!-- Google Fonts & Material Symbols -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&amp;display=swap" />
+
+    <style is:global>
+      /* Ensure scrollbar looks clean and matches dark mode */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0A0A0B;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #1F1F24;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #0055FF;
+      }
+    </style>
+  </head>
+  <body class="bg-[#0A0A0B] text-[#F5F5F3] antialiased overflow-x-hidden min-h-screen flex flex-col justify-between">
+    
+    <!-- HEADER & NAVIGATION -->
+    <header class="fixed top-0 left-0 right-0 z-50 py-5 bg-[#0A0A0B]/80 backdrop-blur-xl border-b border-white/5">
+      <div class="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between">
+        
+        <!-- Logo / Brand -->
+        <a href="/" class="flex items-center gap-2 group focus:outline-none focus:ring-1 focus:ring-accent rounded-sm">
+          <span class="font-display text-lg md:text-xl font-extrabold tracking-tighter text-[#F5F5F3] group-hover:text-[#0055FF] transition-colors duration-300">
+            KLYDE
+          </span>
+          <span class="w-1.5 h-1.5 bg-[#0055FF] rounded-full"></span>
+        </a>
+
+        <!-- Desktop Navigation Items -->
+        <nav class="hidden md:flex items-center gap-8">
+          <a href="/services" class={`font-mono text-xs tracking-wider transition-colors duration-300 hover:text-white ${isCurrent('/services') ? 'text-white font-bold' : 'text-[#8F8F98]'}`}>
+            SERVICES
+          </a>
+          <a href="/projects" class={`font-mono text-xs tracking-wider transition-colors duration-300 hover:text-white ${isCurrent('/projects') ? 'text-white font-bold' : 'text-[#8F8F98]'}`}>
+            PROJECTS
+          </a>
+          <a href="/about" class={`font-mono text-xs tracking-wider transition-colors duration-300 hover:text-white ${isCurrent('/about') ? 'text-white font-bold' : 'text-[#8F8F98]'}`}>
+            ABOUT
+          </a>
+          <a href="/journal" class={`font-mono text-xs tracking-wider transition-colors duration-300 hover:text-white ${isCurrent('/journal') ? 'text-white font-bold' : 'text-[#8F8F98]'}`}>
+            JOURNAL
+          </a>
+          <a href="/contact" class={`font-mono text-xs tracking-wider transition-colors duration-300 hover:text-white ${isCurrent('/contact') ? 'text-white font-bold' : 'text-[#8F8F98]'}`}>
+            CONTACT
+          </a>
+        </nav>
+
+        <!-- CTA Action Buttons -->
+        <div class="flex items-center gap-4">
+          <a 
+            href="/portal" 
+            class="hidden sm:inline-flex items-center justify-center px-4 py-2 border border-[#0055FF] rounded-none bg-[#0055FF]/10 text-xs font-mono tracking-wider text-white hover:bg-[#0055FF] hover:text-white transition-all duration-300 focus:outline-none"
+          >
+            CLIENT PORTAL
+          </a>
+          
+          <!-- Mobile Menu Trigger Button -->
+          <button 
+            id="mobile-menu-btn"
+            class="md:hidden flex items-center justify-center p-2 text-[#8F8F98] hover:text-white focus:outline-none"
+            aria-label="Toggle menu"
+          >
+            <span class="material-symbols-outlined">menu</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- MOBILE NAVIGATION DROPDOWN -->
+    <div id="mobile-menu-overlay" class="fixed inset-0 z-40 bg-[#0A0A0B]/95 flex flex-col justify-center items-center gap-8 transform translate-x-full transition-transform duration-500 md:hidden">
+      <button id="mobile-menu-close-btn" class="absolute top-6 right-6 p-2 text-[#8F8F98] hover:text-white focus:outline-none">
+        <span class="material-symbols-outlined text-3xl">close</span>
+      </button>
+      <a href="/" class="mobile-nav-link text-2xl font-display font-bold text-gradient-electric" data-link>HOME</a>
+      <a href="/services" class="mobile-nav-link text-2xl font-display font-bold" data-link>SERVICES</a>
+      <a href="/projects" class="mobile-nav-link text-2xl font-display font-bold" data-link>PROJECTS</a>
+      <a href="/about" class="mobile-nav-link text-2xl font-display font-bold" data-link>ABOUT</a>
+      <a href="/journal" class="mobile-nav-link text-2xl font-display font-bold" data-link>JOURNAL</a>
+      <a href="/contact" class="mobile-nav-link text-2xl font-display font-bold" data-link>CONTACT</a>
+      <a href="/portal" class="mt-4 px-6 py-3 border border-[#0055FF] bg-[#0055FF]/10 text-sm font-mono tracking-widest text-white hover:bg-[#0055FF]" data-link>
+        CLIENT PORTAL
+      </a>
+    </div>
+
+    <!-- MAIN BODY CONTENT SLURP -->
+    <div class="flex-grow pt-24">
+      <slot />
+    </div>
+
+    <!-- FOOTER SEGMENT -->
+    <footer class="w-full bg-[#0E0E0F] py-16 md:py-24 border-t border-white/5 relative overflow-hidden">
+      <!-- Background decoration grid -->
+      <div class="absolute inset-0 grid-bg opacity-5 pointer-events-none"></div>
+
+      <div class="max-w-7xl mx-auto px-6 md:px-12 relative z-10 flex flex-col gap-12">
+        
+        <!-- Top Segment -->
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-12 border-b border-white/5">
+          
+          <!-- Logo segment -->
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="font-display text-2xl font-black tracking-tighter text-[#F5F5F3]">
+                KLYDE
+              </span>
+              <span class="w-1.5 h-1.5 bg-[#0055FF] rounded-full"></span>
+            </div>
+            <span class="font-mono text-[9px] tracking-widest text-[#8F8F98] uppercase">
+              DIGITAL PRODUCT EXCELLENCE
+            </span>
+          </div>
+
+          <!-- Social Channels Coordinates -->
+          <div class="flex flex-wrap gap-x-8 gap-y-4">
+            <a href="https://x.com" target="_blank" rel="noreferrer" class="font-mono text-xs text-[#8F8F98] hover:text-white transition-colors">
+              TWITTER / X
+            </a>
+            <a href="https://linkedin.com" target="_blank" rel="noreferrer" class="font-mono text-xs text-[#8F8F98] hover:text-white transition-colors">
+              LINKEDIN
+            </a>
+            <a href="https://instagram.com" target="_blank" rel="noreferrer" class="font-mono text-xs text-[#8F8F98] hover:text-white transition-colors">
+              INSTAGRAM
+            </a>
+            <a href="/privacy" class="font-mono text-xs text-[#8F8F98] hover:text-white transition-colors">
+              PRIVACY POLICY
+            </a>
+          </div>
+
+          <!-- Tactile Back to top trigger -->
+          <button
+            id="back-to-top-btn"
+            class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-[#8F8F98] hover:text-white hover:border-[#0055FF] hover:bg-[#0055FF]/5 active:scale-90 transition-all duration-300"
+            aria-label="Back to top"
+          >
+            <span class="material-symbols-outlined text-lg">arrow_upward</span>
+          </button>
+
+        </div>
+
+        <!-- Bottom Segment -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs font-mono text-[#8F8F98]">
+          <p>© {new Date().getFullYear()} Klyde Studio. All coordinates registered.</p>
+          <p class="text-[10px]">OPERATED BY MUHAMMAD SAIM & FAIZ RASOOL</p>
+        </div>
+
+      </div>
+    </footer>
+
+    <!-- INTERACTION LOGIC SCRIPTS -->
+    <script>
+      // Back to top implementation
+      const backToTopBtn = document.getElementById('back-to-top-btn');
+      if (backToTopBtn) {
+        backToTopBtn.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      // Mobile menu toggle implementation
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileCloseBtn = document.getElementById('mobile-menu-close-btn');
+      const mobileOverlay = document.getElementById('mobile-menu-overlay');
+      const navLinks = document.querySelectorAll('[data-link]');
+
+      if (mobileBtn && mobileOverlay) {
+        mobileBtn.addEventListener('click', () => {
+          mobileOverlay.classList.remove('translate-x-full');
+        });
+      }
+
+      if (mobileCloseBtn && mobileOverlay) {
+        mobileCloseBtn.addEventListener('click', () => {
+          mobileOverlay.classList.add('translate-x-full');
+        });
+      }
+
+      navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          if (mobileOverlay) {
+            mobileOverlay.classList.add('translate-x-full');
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

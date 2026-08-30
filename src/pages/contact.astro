@@ -1,0 +1,28 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ContactForm from '../components/Contact';
+
+const contactLd = {
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  "name": "Contact & System Consultation — Klyde Studio",
+  "description": "Initiate a project inquiry, schedule a system architecture consultation, or connect directly with Saim & Faiz Rasool at Klyde Studio.",
+  "url": "https://klyde.studio/contact",
+  "mainEntity": { "@id": "https://klyde.studio/#organization" }
+};
+---
+
+<Layout 
+  title="Contact & System Consultation — Klyde Studio" 
+  description="Initiate a project inquiry, schedule a system architecture consultation, or connect directly with Saim & Faiz Rasool at Klyde Studio."
+  jsonLd={contactLd}
+>
+  <main class="relative bg-[#0A0A0B] overflow-hidden">
+    
+    <div class="absolute inset-0 grid-bg opacity-[0.02] pointer-events-none"></div>
+
+    <!-- Hydrate full interactive Contact component as a React Island when visible -->
+    <ContactForm client:visible />
+
+  </main>
+</Layout>

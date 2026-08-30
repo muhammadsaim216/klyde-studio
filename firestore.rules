@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public collections: read by anyone, write by anyone (needed for client-side seeding of initial data)
+    match /public_services/{serviceId} {
+      allow read, write: if true;
+    }
+    match /public_projects/{projectId} {
+      allow read, write: if true;
+    }
+    match /public_team/{memberId} {
+      allow read, write: if true;
+    }
+
+    // User profiles - allow read/write by anyone (supports both standard auth and custom sandbox fallbacks)
+    match /users/{userId} {
+      allow read, write: if true;
+    }
+
+    // Client Projects - allow read/write by anyone (supports both standard auth and custom sandbox fallbacks)
+    match /projects/{projectId} {
+      allow read, write: if true;
+    }
+
+    // Messages thread - allow read/write by anyone (supports both standard auth and custom sandbox fallbacks)
+    match /messages/{messageId} {
+      allow read, write: if true;
+    }
+
+    // Consultation bookings - allow read/write by anyone (supports both standard auth and custom sandbox fallbacks)
+    match /consultations/{consultationId} {
+      allow read, write: if true;
+    }
+
+    // Blogs articles - allow read/write by anyone
+    match /blogs/{blogId} {
+      allow read, write: if true;
+    }
+  }
+}

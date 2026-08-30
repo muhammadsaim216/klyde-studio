@@ -1,0 +1,6 @@
+{
+  "name": "Klyde Studio",
+  "description": "Premium digital product studio and software house operated by Muhammad Saim and Faiz Rasool.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

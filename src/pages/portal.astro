@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ClientPortal from '../components/ClientPortal';
+---
+
+<Layout 
+  title="Client Portal — Klyde Studio" 
+  description="Access your private client dashboard to view deliverable streams, sync with engineers, and schedule onboarding calls."
+  noindex={true}
+>
+  <main class="min-h-screen bg-[#0A0A0B] relative overflow-hidden flex flex-col justify-center items-center py-10 px-4">
+    <!-- Accent GLOW backgrounds -->
+    <div class="absolute inset-0 grid-bg opacity-[0.03] pointer-events-none"></div>
+    <div class="absolute w-[600px] h-[600px] bg-[#0055FF]/5 rounded-full filter blur-[150px] pointer-events-none"></div>
+
+    <!-- React Dynamic Portal Container with safe fallback -->
+    <div class="w-full max-w-7xl relative z-10">
+      <ClientPortal client:only="react" onClose={() => {
+        if (typeof window !== 'undefined') {
+          window.location.href = "/";
+        }
+      }} />
+    </div>
+  </main>
+</Layout>
